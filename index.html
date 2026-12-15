@@ -1928,7 +1928,7 @@
     <p><b>계산 방식</b><span>연주는 입춘 절입 시각을 기준으로 하고, 월주는 매달 절기가 바뀌는 절입 시각을 기준으로 합니다. 그래서 1월 1일이 지나도 입춘 전이면 전년도 연주를 쓰며, 절입 경계 가까이 태어난 경우 몇 분 차이로 연주나 월주가 달라질 수 있습니다. 일주는 23시 이후 출생을 다음 날로 보는 야자시 방식을 따르고, 태어난 시간을 모르면 시주를 제외하고 세 기둥으로만 풀이합니다. 대운은 성별과 년간 음양에 따라 순행·역행을 정하고, 절입까지의 날짜를 3일당 1년으로 환산해 시작 나이를 정합니다.</span></p>
     <p><b>시간과 달력</b><span>입력한 시간은 한국 표준시로 보고 계산하며, 출생지 경도에 따른 진태양시 보정은 하지 않습니다. 해외에서 태어났다면 태어난 시각을 한국 시간으로 바꿔 입력해야 합니다. 음력 입력은 한국 음력(단기) 기준으로 양력으로 변환하며, 윤달인 경우 윤달 여부를 함께 표시해야 합니다.</span></p>
     <p><b>판정 기준과 출처</b><span>절입 시각은 태양 황경을 계산해 정하고, 음력은 한국 음력(단기)을 따릅니다. 십성은 일간을 기준으로 정하며, 격국·용신·신살·합충형파해는 명리 통설의 표를 기준으로 한 참고 판정입니다. 학파와 풀이 방식에 따라 판정이 달라질 수 있고, 하루·한 달·한 해 운세 점수와 궁합 점수·랭킹은 십성, 용신과의 관계, 합충을 견준 이 앱 내부 기준의 참고 수치입니다. 월간 운세 달력의 날짜는 양력으로 표시하고, 각 날짜의 운세는 그날의 일진으로 봅니다. 이름풀이는 한글 소리의 발음오행과 한글 획수 수리를 기준으로 하고, 토정비결 괘는 음력 생일과 세는나이로 뽑는 이 앱 방식이며 전통 원문과는 다릅니다. 60년 인생 지도 점수는 세운과 대운을 섞은 참고 수치이고, 태어난 시간 추정은 성향 답변과 오행 균형으로 좁히는 추정입니다. 저장함은 이 페이지를 열어 둔 동안 유지되며, 백업 파일이나 코드로 내보내 두면 새로고침 뒤에도 복원할 수 있습니다.</span></p>
-    <p><b>버전</b><span>1.12.0 — 메인 탭을 사주·운세·궁합·놀이·저장함 다섯으로 정리하고, 각 탭 안에서 버튼을 눌러 한 번에 하나씩 바꿔 보게 했습니다. 토정비결은 연간 운세 안에, 택일은 월간 달력 안에 넣고, 태어난 시간 추정은 입력 화면의 도움말로 옮겼습니다.</span></p>
+    <p><b>버전</b><span>1.12.1 — 결과 PDF 저장을 고쳤습니다. 외부 라이브러리를 불러오지 않고 명식·해석·대운·인생 지도를 섹션별로 캡처해 PDF 파일로 조립하므로, 인터넷이 불안정하거나 틀딱 자세히처럼 결과가 길어도 빈 페이지 없이 저장됩니다. (1.12.0 — 메인 탭을 사주·운세·궁합·놀이·저장함 다섯으로 정리하고, 각 탭 안에서 버튼을 눌러 한 번에 하나씩 바꿔 보게 했습니다. 토정비결은 연간 운세 안에, 택일은 월간 달력 안에 넣고, 태어난 시간 추정은 입력 화면의 도움말로 옮겼습니다.)</span></p>
   </footer>
 </div>
 <script>
@@ -5332,30 +5332,11 @@ function downloadBlob(blob,filename){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
-/* ---------- 결과 PDF 저장 ---------- */
-var pdfLibsPromise=null;
-function loadScriptOnce(src){
-  return new Promise(function(resolve,reject){
-    var old=document.querySelector('script[src="'+src+'"]');
-    if(old){ resolve(); return; }
-    var sc=document.createElement("script");
-    sc.src=src; sc.onload=function(){ resolve(); };
-    sc.onerror=function(){ sc.remove(); reject(new Error("load failed")); };
-    document.head.appendChild(sc);
-  });
-}
-function loadPdfLibs(){
-  if(window.htmlToImage&&window.jspdf) return Promise.resolve();
-  if(!pdfLibsPromise){
-    pdfLibsPromise=Promise.all([
-      loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"),
-      loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
-    ]).then(function(){
-      if(!window.htmlToImage||!window.jspdf) throw new Error("pdf libs missing");
-    });
-  }
-  return pdfLibsPromise;
-}
+/* ---------- 결과 PDF 저장 ----------
+   외부 라이브러리(CDN) 없이 브라우저 내장 기능만으로 만듦.
+   명식·해석·대운·인생 지도를 섹션별로 캡처해 A4 페이지 이미지로 조립하므로
+   전체를 한 장으로 찍을 때 생기는 캔버스 크기 한계(틀딱 자세히 약 9,500px)를 피하고,
+   캡처가 안 되는 브라우저에서는 텍스트 PDF로 대체해 파일은 항상 생성됨. */
 function renderPdf(){
   var title=document.getElementById("pdfTitle"); if(!title) return;
   var mz=isMZ();
@@ -5369,9 +5350,218 @@ function renderPdf(){
     :"PDF에는 이름과 생년월일 정보, 사주 풀이가 들어갑니다. 공유하시기 전에 한 번 확인해 주십시오.";
   decorateStaticHeadings();
 }
+/* 섹션 하나를 SVG foreignObject로 캡처해 canvas로 돌려줌 */
+function pdfCaptureSection(el,bg){
+  var w=el.offsetWidth, h=el.offsetHeight;
+  if(!w||h<10) return Promise.resolve(null);
+  var ratio=Math.min(2,1500/w,6500/h);
+  if(ratio<0.75) ratio=0.75;
+  var clone=el.cloneNode(true);
+  var src=[el].concat(Array.prototype.slice.call(el.querySelectorAll("*")));
+  var dst=[clone].concat(Array.prototype.slice.call(clone.querySelectorAll("*")));
+  for(var i=0;i<src.length;i++){
+    var cs=getComputedStyle(src[i]);
+    var animated=cs.animationName&&cs.animationName!=="none";
+    var css="";
+    for(var j=0;j<cs.length;j++){
+      var p=cs[j];
+      if(p.indexOf("animation")===0||p.indexOf("transition")===0||p==="cursor") continue;
+      /* 펼친 직후 fade 애니메이션 시작값(투명도 0·이동)이 복사돼 빈 페이지가 되는 것 방지 */
+      if(animated&&(p==="opacity"||p==="transform")) continue;
+      var v=cs.getPropertyValue(p);
+      if(v.indexOf("url(")>=0&&v.indexOf("data:")<0) continue;
+      css+=p+":"+v+";";
+    }
+    dst[i].setAttribute("style",css);
+    dst[i].removeAttribute("id");
+    for(var a=dst[i].attributes.length-1;a>=0;a--){
+      var an=dst[i].attributes[a].name;
+      if(an.indexOf("on")===0) dst[i].removeAttribute(an);
+    }
+  }
+  clone.style.margin="0";
+  clone.style.width=w+"px";
+  var wrap=document.createElement("div");
+  wrap.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
+  wrap.style.cssText="width:"+w+"px;background:"+bg+";margin:0;padding:0;";
+  wrap.appendChild(clone);
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+    +'<foreignObject x="0" y="0" width="'+w+'" height="'+h+'">'
+    +new XMLSerializer().serializeToString(wrap)
+    +"</foreignObject></svg>";
+  var url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var timer=setTimeout(function(){ if(!done){done=true;reject(new Error("pdf capture timeout"));} },20000);
+    var img=new Image();
+    img.onload=function(){
+      if(done) return; done=true; clearTimeout(timer);
+      try{
+        var canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(w*ratio));
+        canvas.height=Math.max(1,Math.round(h*ratio));
+        var ctx=canvas.getContext("2d");
+        ctx.fillStyle=bg; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        if(pdfCanvasBlank(canvas,bg)) reject(new Error("pdf capture blank"));
+        else resolve(canvas);
+      }catch(e){ reject(e); }
+    };
+    img.onerror=function(){ if(!done){done=true;clearTimeout(timer);reject(new Error("pdf capture load"));} };
+    img.src=url;
+  });
+}
+/* 캡처 결과가 배경색뿐인지(빈 페이지) 검사 */
+function pdfCanvasBlank(canvas,bg){
+  var m=/^#([0-9a-f]{6})$/i.exec(bg||"");
+  var br=m?parseInt(m[1].slice(0,2),16):0, bgc=m?parseInt(m[1].slice(2,4),16):0, bb=m?parseInt(m[1].slice(4,6),16):0;
+  var probe=document.createElement("canvas");
+  probe.width=48; probe.height=48;
+  var ctx=probe.getContext("2d");
+  ctx.drawImage(canvas,0,0,48,48);
+  var data;
+  try{ data=ctx.getImageData(0,0,48,48).data; }catch(e){ return true; }
+  var diff=0;
+  for(var i=0;i<data.length;i+=4){
+    if(Math.abs(data[i]-br)>14||Math.abs(data[i+1]-bgc)>14||Math.abs(data[i+2]-bb)>14) diff++;
+  }
+  return diff<3;
+}
+var PDF_PAGE_W=1240, PDF_PAGE_H=1754, PDF_MARGIN=64;
+/* 섹션 canvas들을 A4 페이지 canvas들로 배치 (긴 섹션은 페이지 경계에서 나눔) */
+function pdfComposePages(canvases,bg,dark){
+  var pages=[], page=null, ctx=null, y=0;
+  function newPage(){
+    page=document.createElement("canvas");
+    page.width=PDF_PAGE_W; page.height=PDF_PAGE_H;
+    ctx=page.getContext("2d");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,PDF_PAGE_W,PDF_PAGE_H);
+    pages.push(page); y=PDF_MARGIN;
+  }
+  newPage();
+  var contentW=PDF_PAGE_W-PDF_MARGIN*2, bottom=PDF_PAGE_H-PDF_MARGIN;
+  canvases.forEach(function(canvas){
+    if(!canvas) return;
+    var k=contentW/canvas.width, drawH=canvas.height*k, srcY=0;
+    /* 한 페이지에 들어가는 카드는 페이지 경계에서 잘리지 않게 통째로 넘김 */
+    if(drawH<=bottom-PDF_MARGIN&&drawH>bottom-y&&y>PDF_MARGIN) newPage();
+    while(srcY<canvas.height-1){
+      var avail=bottom-y;
+      if(avail<160){ newPage(); avail=bottom-y; }
+      var takeDraw=Math.min(drawH-srcY*k,avail);
+      var takeSrc=takeDraw/k;
+      ctx.drawImage(canvas,0,srcY,canvas.width,takeSrc,PDF_MARGIN,y,contentW,takeDraw);
+      srcY+=takeSrc; y+=takeDraw;
+      if(srcY<canvas.height-1) newPage();
+    }
+    y+=28;
+  });
+  pages.forEach(function(p,i){
+    var c=p.getContext("2d");
+    c.fillStyle=dark?"rgba(243,229,195,.55)":"rgba(90,64,32,.55)";
+    c.font="400 22px sans-serif"; c.textAlign="center";
+    c.fillText((i+1)+" / "+pages.length,PDF_PAGE_W/2,PDF_PAGE_H-28);
+  });
+  return pages;
+}
+/* 페이지 이미지(JPEG)를 PDF 파일(Blob)로 조립 */
+function pdfBlobFromPages(pages){
+  var enc=new TextEncoder(), parts=[], offsets=[], length=0;
+  function push(data){
+    var bytes=typeof data==="string"?enc.encode(data):data;
+    parts.push(bytes); length+=bytes.length;
+  }
+  function obj(num,body){
+    offsets[num]=length;
+    push(num+" 0 obj\n"); push(body); push("\nendobj\n");
+  }
+  var kids=pages.map(function(_,i){ return (3+i*3)+" 0 R"; }).join(" ");
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>");
+  pages.forEach(function(page,i){
+    var pageNum=3+i*3, contentNum=4+i*3, imageNum=5+i*3;
+    obj(pageNum,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] "
+      +"/Resources << /XObject << /Im0 "+imageNum+" 0 R >> >> /Contents "+contentNum+" 0 R >>");
+    var stream="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(contentNum,"<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+    var b64=page.toDataURL("image/jpeg",0.88).split(",")[1];
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var j=0;j<bin.length;j++) bytes[j]=bin.charCodeAt(j);
+    offsets[imageNum]=length;
+    push(imageNum+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+page.width
+      +" /Height "+page.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 "
+      +"/Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+    push(bytes);
+    push("\nendstream\nendobj\n");
+  });
+  var total=3+pages.length*3, xrefAt=length;
+  var xref="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(var n=1;n<total;n++){
+    xref+=("0000000000"+offsets[n]).slice(-10)+" 00000 n \n";
+  }
+  push(xref+"trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefAt+"\n%%EOF");
+  return new Blob(parts,{type:"application/pdf"});
+}
+/* 캡처가 안 되는 브라우저용: 결과 텍스트만으로 만드는 PDF 페이지 */
+function pdfTextPages(result,bg,dark,displayName){
+  var blocks=[{tag:"H2",text:String(displayName||"사주")+(isMZ()?" 사주 결과":"의 사주 결과")}];
+  result.querySelectorAll("[data-subview]").forEach(function(sub){
+    sub.querySelectorAll("h2,h3,h4,p,li,tr").forEach(function(el){
+      if(el.offsetParent===null) return;
+      if(el.querySelector("h2,h3,h4,p,li")) return;
+      var t=el.tagName==="TR"
+        ?Array.prototype.map.call(el.querySelectorAll("th,td"),function(c){return c.textContent.trim();}).join(" · ")
+        :(el.innerText||el.textContent);
+      t=t.replace(/\s+/g," ").trim().replace(/^(\d)(?=[^\d\s.])/, "$1. ");
+      if(t) blocks.push({tag:el.tagName,text:t});
+    });
+  });
+  var pages=[], page=null, ctx=null, y=0;
+  var ink=dark?"#f3e5c3":"#3a2a12", accent=dark?"#ffb37a":"#b03a1e";
+  var contentW=PDF_PAGE_W-PDF_MARGIN*2, bottom=PDF_PAGE_H-PDF_MARGIN;
+  function newPage(){
+    page=document.createElement("canvas");
+    page.width=PDF_PAGE_W; page.height=PDF_PAGE_H;
+    ctx=page.getContext("2d");
+    ctx.fillStyle=bg; ctx.fillRect(0,0,PDF_PAGE_W,PDF_PAGE_H);
+    ctx.textAlign="left";
+    pages.push(page); y=PDF_MARGIN;
+  }
+  newPage();
+  blocks.forEach(function(b){
+    var size=b.tag==="H2"?36:(b.tag==="H3"||b.tag==="H4")?28:22;
+    var lineH=Math.round(size*1.55);
+    ctx.font=(size>22?"700 ":"400 ")+size+"px sans-serif";
+    ctx.fillStyle=size>22?accent:ink;
+    var line="";
+    function flush(){
+      if(!line) return;
+      if(y+lineH>bottom) newPage();
+      ctx.font=(size>22?"700 ":"400 ")+size+"px sans-serif";
+      ctx.fillStyle=size>22?accent:ink;
+      ctx.fillText(line,PDF_MARGIN,y+size);
+      y+=lineH; line="";
+    }
+    for(var i=0;i<b.text.length;i++){
+      var ch=b.text[i];
+      if(ctx.measureText(line+ch).width>contentW&&line) flush();
+      line+=ch;
+    }
+    flush();
+    y+=size>22?18:10;
+  });
+  pages.forEach(function(p,i){
+    var c=p.getContext("2d");
+    c.fillStyle=dark?"rgba(243,229,195,.55)":"rgba(90,64,32,.55)";
+    c.font="400 22px sans-serif"; c.textAlign="center";
+    c.fillText((i+1)+" / "+pages.length,PDF_PAGE_W/2,PDF_PAGE_H-28);
+  });
+  return pages;
+}
 function saveResultPdf(btn,displayName,msgId){
   var result=document.getElementById("result");
-  if(!result||!result.innerHTML) return;
+  if(!result||!result.innerHTML||btn.disabled) return;
   var orig=btn.textContent, dark=document.body.classList.contains("dark");
   var bg=dark?"#211307":"#f2e3bf";
   btn.disabled=true;
@@ -5389,6 +5579,7 @@ function saveResultPdf(btn,displayName,msgId){
     result.querySelectorAll("[data-subview].hidden").forEach(function(el){
       hiddenSubs.push(el); el.classList.remove("hidden");
     });
+    void result.offsetHeight;
   }
   function refold(){
     hiddenSubs.forEach(function(el){ el.classList.add("hidden"); });
@@ -5397,53 +5588,53 @@ function saveResultPdf(btn,displayName,msgId){
     if(panelWasHidden) panel.setAttribute("hidden","");
     if(typeof applySubVisibility==="function") applySubVisibility("saju");
   }
-  loadPdfLibs().then(function(){
-    unfold();
-    var opts={pixelRatio:result.offsetWidth>600?1.6:2,backgroundColor:bg,
-      filter:function(node){
-        return !(node.id==="copyBtn"||node.id==="pdfMsg"
-          ||(node.classList&&node.classList.contains("btnrow")));
-      }};
-    return window.htmlToImage.toPng(result,opts).catch(function(){
-      opts.skipFonts=true;
-      return window.htmlToImage.toPng(result,opts);
-    }).then(function(dataUrl){ refold(); return dataUrl; },
-      function(err){ refold(); throw err; });
-  }).then(function(dataUrl){
-    return new Promise(function(resolve,reject){
-      var img=new Image();
-      img.onload=function(){ resolve(img); };
-      img.onerror=reject;
-      img.src=dataUrl;
-    });
-  }).then(function(img){
-    var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-    var margin=10, contentW=210-margin*2, contentH=297-margin*2;
-    var scale=contentW/img.width, pageImgH=contentH/scale;
-    var pages=Math.max(1,Math.ceil(img.height/pageImgH));
-    for(var i=0;i<pages;i++){
-      if(i>0) pdf.addPage();
-      var sliceH=Math.min(pageImgH,img.height-i*pageImgH);
-      var canvas=document.createElement("canvas");
-      canvas.width=img.width; canvas.height=Math.max(1,Math.ceil(sliceH));
-      var ctx=canvas.getContext("2d");
-      ctx.fillStyle=bg; ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(img,0,i*pageImgH,img.width,sliceH,0,0,img.width,sliceH);
-      pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",
-        margin,margin,contentW,sliceH*scale);
-    }
-    var safe=String(displayName||"사주").replace(/[\\/:*?"<>|]/g,"").trim()||"사주";
-    pdf.save(safe+"-사주결과.pdf");
+  function finish(pages){
+    var blob=pdfBlobFromPages(pages);
+    /* 일부 웹뷰는 한글 파일명을 버리고 확장자 없는 파일로 저장하므로 영문 파일명 사용 */
+    var safe=String(displayName||"").replace(/[^A-Za-z0-9 _-]/g,"").trim();
+    downloadBlob(blob,(safe?safe+"-":"")+"saju-result.pdf");
     btn.textContent=isMZ()?"PDF 저장 완료":"PDF가 저장됐습니다";
-  }).catch(function(){
-    pdfLibsPromise=null;
-    btn.textContent=orig;
-    showMsg(msgId||"pdfMsg",isMZ()
-      ?"PDF 저장 실패함. 인터넷 연결 확인하고 다시 눌러보기."
-      :"PDF 저장에 실패했습니다. 인터넷 연결을 확인하시고 다시 눌러 주십시오.");
-  }).then(function(){
     btn.disabled=false;
     setTimeout(function(){ if(!btn.disabled) btn.textContent=orig; },3500);
+  }
+  function fail(){
+    btn.textContent=orig;
+    btn.disabled=false;
+    showMsg(msgId||"pdfMsg",isMZ()
+      ?"PDF 저장 실패함. 다시 눌러보기."
+      :"PDF 저장에 실패했습니다. 다시 눌러 주십시오.");
+  }
+  unfold();
+  /* 섹션 안 카드 단위로 캡처해 페이지 경계에서 카드가 잘리는 것을 줄임 */
+  var sections=[];
+  Array.prototype.forEach.call(result.querySelectorAll("[data-subview]"),function(sub){
+    if(sub.parentNode!==result) return;
+    if(sub.children.length)
+      Array.prototype.forEach.call(sub.children,function(kid){ sections.push(kid); });
+    else sections.push(sub);
+  });
+  var canvases=[];
+  var chain=Promise.resolve();
+  sections.forEach(function(sec){
+    chain=chain.then(function(){
+      return pdfCaptureSection(sec,bg).then(function(canvas){
+        if(canvas) canvases.push(canvas);
+      });
+    });
+  });
+  chain.then(function(){
+    if(!canvases.length) throw new Error("pdf no sections");
+    refold();
+    finish(pdfComposePages(canvases,bg,dark));
+  }).catch(function(){
+    try{
+      var pages=pdfTextPages(result,bg,dark,displayName);
+      refold();
+      finish(pages);
+    }catch(e){
+      refold();
+      fail();
+    }
   });
 }
 function copyText(text,done){
